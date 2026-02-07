@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>KasirKu</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#fff;overflow:hidden;height:100vh}
+input,select,button,textarea{font-family:inherit;outline:none;border:none}
+button{cursor:pointer}
+
+@media print{
+body *{visibility:hidden!important}
+#printArea,#printArea *{visibility:visible!important}
+#printArea{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:9999;padding:10mm;font-size:11px;color:#000;overflow:visible}
+#printArea h2{color:#000!important}
+#printArea .rc-row span,#printArea .rc-item-calc span,#printArea .rc-total-row span{color:#333!important}
+#printArea .rc-item-name{color:#000!important}
+#printArea .rc-total-big span{color:#000!important}
+#printArea .rc-total-green span{color:#059669!important}
+#printArea .rc-footer p{color:#666!important}
+@page{size:80mm auto;margin:3mm}
+}
+
+.login-bg{height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e293b,#312e81);padding:20px}
+.login-box{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:40px 30px;width:100%;max-width:380px;text-align:center;backdrop-filter:blur(20px)}
+.login-box h1{font-size:28px;margin-bottom:5px;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-box p{color:#94a3b8;font-size:13px;margin-bottom:25px}
+.login-box .field{margin-bottom:15px;text-align:left}
+.login-box label{display:block;font-size:12px;color:#94a3b8;margin-bottom:5px}
+.login-box input{width:100%;padding:12px 15px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:15px}
+.login-box input:focus{border-color:#818cf8}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:12px;color:#fff;font-size:16px;font-weight:600;margin-top:10px}
+.login-btn:active{transform:scale(0.97)}
+.login-err{color:#f87171;font-size:13px;margin-top:10px;display:none}
+.login-credit{color:#64748b;font-size:11px;margin-top:20px}
+
+.app{display:none;height:100vh;flex-direction:column}
+.app.show{display:flex}
+
+.hdr{background:rgba(15,23,42,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr h2{font-size:18px;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr span{color:#94a3b8;font-size:12px}
+.hdr button{background:rgba(239,68,68,0.15);color:#f87171;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600}
+
+.tabs{display:flex;background:rgba(15,23,42,0.9);border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;overflow-x:auto}
+.tabs button{flex:1;padding:12px 8px;background:none;color:#64748b;font-size:12px;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap;min-width:70px}
+.tabs button.act{color:#818cf8;border-bottom-color:#818cf8}
+
+.content{flex:1;overflow-y:auto;padding:16px;padding-bottom:30px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px}
+.stat .num{font-size:20px;font-weight:700}
+.stat .lbl{font-size:11px;color:#94a3b8;margin-top:2px}
+
+.search-bar{position:relative;margin-bottom:12px}
+.search-bar input{width:100%;padding:12px 15px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px}
+.search-bar input::placeholder{color:#64748b}
+
+.cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.08)}
+.cats button.act{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-color:transparent}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;position:relative}
+.card:active{transform:scale(0.97)}
+.card img{width:100%;height:100px;object-fit:cover;background:#1e293b}
+.card .noimg{width:100%;height:100px;background:linear-gradient(135deg,#1e293b,#334155);display:flex;align-items:center;justify-content:center;font-size:30px}
+.card .info{padding:10px}
+.card .name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .price{font-size:14px;font-weight:700;color:#818cf8;margin-top:3px}
+.card .stock{font-size:11px;color:#94a3b8;margin-top:2px}
+.card .badge-unl{position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#8b5cf6,#6366f1);padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.card .badge-habis{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#f87171}
+
+.cart-section{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-top:10px}
+.cart-section h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.cart-section h3 .badge{background:#6366f1;padding:2px 8px;border-radius:10px;font-size:11px}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.cart-item:last-child{border-bottom:none}
+.cart-item .ci-img{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#1e293b;flex-shrink:0}
+.cart-item .ci-info{flex:1;min-width:0}
+.cart-item .ci-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-item .ci-price{font-size:12px;color:#818cf8}
+.cart-item .ci-qty{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.cart-item .ci-qty button{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.1);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}
+.cart-item .ci-qty span{font-size:14px;font-weight:600;min-width:20px;text-align:center}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)}
+.cart-total .ttl{font-size:20px;font-weight:700;color:#818cf8}
+.checkout-btn{width:100%;padding:14px;background:linear-gradient(135deg,#10b981,#059669);border-radius:12px;color:#fff;font-size:15px;font-weight:700;margin-top:12px}
+.checkout-btn:disabled{opacity:0.4}
+.checkout-btn:active{transform:scale(0.97)}
+
+.scan-btn{width:100%;padding:12px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:12px;color:#fff;font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:100;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#1e293b;border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;padding:20px;animation:slideUp 0.3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal .handle{width:40px;height:4px;background:#475569;border-radius:2px;margin:0 auto 15px}
+.modal h3{font-size:18px;margin-bottom:15px}
+.modal .field{margin-bottom:12px}
+.modal label{display:block;font-size:12px;color:#94a3b8;margin-bottom:5px}
+.modal input,.modal select{width:100%;padding:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;font-size:14px}
+.modal input:focus,.modal select:focus{border-color:#818cf8}
+.modal select option{background:#1e293b;color:#fff}
+.modal .btn-row{display:flex;gap:10px;margin-top:15px}
+.modal .btn-primary{flex:1;padding:13px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:12px;color:#fff;font-size:14px;font-weight:600}
+.modal .btn-cancel{flex:1;padding:13px;background:rgba(255,255,255,0.08);border-radius:12px;color:#94a3b8;font-size:14px;font-weight:600}
+.modal .btn-danger{padding:13px;background:rgba(239,68,68,0.15);border-radius:12px;color:#f87171;font-size:14px;font-weight:600;width:100%;margin-top:10px}
+.modal .btn-primary:active,.modal .btn-cancel:active{transform:scale(0.97)}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);border-radius:12px;margin-bottom:12px}
+.toggle-row .tgl-info .tgl-title{font-size:14px;font-weight:600;color:#c4b5fd}
+.toggle-row .tgl-info .tgl-desc{font-size:11px;color:#94a3b8;margin-top:2px}
+.toggle{width:48px;height:26px;background:#475569;border-radius:13px;position:relative;cursor:pointer;transition:background 0.3s;flex-shrink:0}
+.toggle.on{background:#8b5cf6}
+.toggle .dot{width:22px;height:22px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform 0.3s}
+.toggle.on .dot{transform:translateX(22px)}
+
+.img-upload{width:100%;height:120px;border:2px dashed rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:rgba(255,255,255,0.03);margin-bottom:12px}
+.img-upload img{width:100%;height:100%;object-fit:cover}
+.img-upload span{color:#64748b;font-size:13px}
+
+.prod-list .prod-item{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:8px}
+.prod-item img{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#1e293b;flex-shrink:0}
+.prod-item .pi-noimg{width:50px;height:50px;border-radius:10px;background:linear-gradient(135deg,#1e293b,#334155);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.prod-item .pi-info{flex:1;min-width:0}
+.prod-item .pi-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-item .pi-detail{font-size:12px;color:#94a3b8;margin-top:2px}
+.prod-item .pi-actions{display:flex;gap:6px;flex-shrink:0}
+.prod-item .pi-actions button{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pi-edit{background:rgba(99,102,241,0.15);color:#818cf8}
+.pi-del{background:rgba(239,68,68,0.15);color:#f87171}
+
+.hist-item{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin-bottom:8px}
+.hist-item .hi-top{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.hist-item .hi-id{font-size:13px;font-weight:600}
+.hist-item .hi-total{font-size:14px;font-weight:700;color:#10b981}
+.hist-item .hi-date{font-size:11px;color:#64748b;margin-top:3px}
+.hi-detail{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);display:none}
+.hist-item.open .hi-detail{display:block}
+.hi-row{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;padding:3px 0}
+.hi-struk-btn{width:100%;margin-top:10px;padding:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:10px;color:#fff;font-size:12px;font-weight:600;border:none;cursor:pointer}
+
+.admin-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.admin-card .ac-info .ac-name{font-size:15px;font-weight:600}
+.admin-card .ac-info .ac-role{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-block;margin-top:4px}
+.ac-role.admin{background:rgba(139,92,246,0.15);color:#c4b5fd}
+.ac-role.staff{background:rgba(59,130,246,0.15);color:#93c5fd}
+.admin-card .ac-actions{display:flex;gap:6px;flex-shrink:0}
+.admin-card .ac-actions button{padding:8px 12px;border-radius:8px;font-size:11px;font-weight:600}
+
+.fab{position:fixed;bottom:24px;right:20px;width:56px;height:56px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 4px 20px rgba(99,102,241,0.4);z-index:50}
+.fab:active{transform:scale(0.9)}
+
+.empty{text-align:center;padding:40px 20px;color:#64748b}
+.empty .em-icon{font-size:50px;margin-bottom:10px}
+.empty p{font-size:14px}
+
+/* ===== RECEIPT OVERLAY ===== */
+.receipt-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:200;overflow-y:auto;padding:20px}
+.receipt-overlay.show{display:block}
+
+.receipt-wrapper{max-width:360px;margin:0 auto;animation:receiptFade 0.4s ease}
+@keyframes receiptFade{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+.receipt-success{text-align:center;margin-bottom:20px;padding-top:20px}
+.receipt-success .check-icon{font-size:60px;display:block;animation:popBounce 0.6s ease}
+.receipt-success .msg{font-size:20px;font-weight:700;color:#fff;margin-top:8px}
+.receipt-success .sub{color:#10b981;font-size:14px;margin-top:4px}
+@keyframes popBounce{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+.receipt-card{background:#fff;color:#000;border-radius:12px;padding:24px 20px;font-size:12px;line-height:1.6;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.rc-header{text-align:center;padding-bottom:12px;border-bottom:2px dashed #ccc;margin-bottom:10px}
+.rc-header .rc-logo{font-size:28px}
+.rc-header h2{font-size:18px;font-weight:800;color:#1e293b;margin:4px 0 0}
+.rc-header p{font-size:11px;color:#64748b;margin:2px 0}
+.rc-section{padding:8px 0;border-bottom:1px dashed #ddd}
+.rc-row{display:flex;justify-content:space-between;font-size:11px;color:#475569;padding:2px 0}
+.rc-items{padding:8px 0;border-bottom:1px dashed #ddd}
+.rc-item{padding:3px 0}
+.rc-item-name{font-size:12px;font-weight:700;color:#1e293b}
+.rc-item-calc{display:flex;justify-content:space-between;font-size:11px;color:#64748b}
+.rc-totals{padding:8px 0}
+.rc-total-row{display:flex;justify-content:space-between;padding:2px 0;font-size:12px;color:#475569}
+.rc-total-big{display:flex;justify-content:space-between;padding:8px 0;font-size:16px;font-weight:800;color:#1e293b;border-top:2px dashed #ccc;margin-top:6px}
+.rc-total-green{display:flex;justify-content:space-between;padding:3px 0;font-size:14px;font-weight:700;color:#059669}
+.rc-footer{text-align:center;padding-top:12px;border-top:2px dashed #ccc;margin-top:8px}
+.rc-footer p{font-size:11px;color:#64748b;margin:2px 0}
+.rc-footer .rc-credit{font-size:10px;color:#aaa;margin-top:8px}
+
+.receipt-btns{display:flex;gap:10px;margin-top:16px;max-width:360px;margin-left:auto;margin-right:auto;padding-bottom:30px}
+.receipt-btns button{flex:1;padding:14px;border-radius:12px;font-size:14px;font-weight:700;border:none;cursor:pointer}
+.rb-download{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.rb-share{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.rb-close{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.2)!important}
+.receipt-btns button:active{transform:scale(0.96)}
+.rb-downloading{opacity:0.6;pointer-events:none}
+
+.nom-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.nom-btns button{padding:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;font-size:12px;font-weight:600}
+.nom-btns button:active{background:rgba(99,102,241,0.2)}
+
+.scanner-area{background:#000;border-radius:12px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;overflow:hidden;position:relative}
+.scanner-area video{width:100%;height:100%;object-fit:cover}
+
+.credit{text-align:center;padding:15px;font-size:11px;color:#475569}
+</style>
+</head>
+<body>
+
+<!-- Hidden print area for thermal printer -->
+<div id="printArea" style="display:none"></div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-bg">
+<div class="login-box">
+<div style="font-size:50px;margin-bottom:10px">🏪</div>
+<h1>KasirKu</h1>
+<p>Akses terbatas — hanya untuk staf</p>
+<div class="field">
+<label>Username</label>
+<input type="text" id="inUser" placeholder="Masukkan username" autocomplete="off">
+</div>
+<div class="field">
+<label>Password</label>
+<input type="password" id="inPass" placeholder="Masukkan password">
+</div>
+<button class="login-btn" onclick="doLogin()">Masuk</button>
+<div class="login-err" id="loginErr">Username atau password salah!</div>
+<div class="login-credit">Dibuat oleh <b>rajxzdev</b></div>
+</div>
+</div>
+
+<!-- APP PAGE -->
+<div id="appPage" class="app">
+<div class="hdr">
+<div>
+<h2>KasirKu</h2>
+<span id="hdrUser">Hai, user</span>
+</div>
+<button onclick="doLogout()">Keluar</button>
+</div>
+<div class="tabs" id="tabBar"></div>
+<div class="content" id="mainContent"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+<div class="modal" id="modalBox"></div>
+</div>
+
+<!-- RECEIPT OVERLAY -->
+<div class="receipt-overlay" id="receiptOverlay"></div>
+
+<script>
+var CU=null;
+var activeTab='kasir';
+var cart=[];
+var searchQ='';
+var catFilter='Semua';
+var editProdId=null;
+var lastReceipt=null;
+
+// ===== DATA HELPERS =====
+function getUsers(){
+  var u=localStorage.getItem('kk_users');
+  if(!u){
+    var def=[
+      {username:'rajxz',password:'0910',role:'admin'},
+      {username:'rujaks',password:'0911',role:'staff'}
+    ];
+    localStorage.setItem('kk_users',JSON.stringify(def));
+    return def;
+  }
+  return JSON.parse(u);
+}
+function saveUsers(u){localStorage.setItem('kk_users',JSON.stringify(u))}
+function getProducts(user){var p=localStorage.getItem('kk_prod_'+user);return p?JSON.parse(p):[]}
+function saveProducts(user,p){localStorage.setItem('kk_prod_'+user,JSON.stringify(p))}
+function getTrans(user){var t=localStorage.getItem('kk_trans_'+user);return t?JSON.parse(t):[]}
+function saveTrans(user,t){localStorage.setItem('kk_trans_'+user,JSON.stringify(t))}
+function fmt(n){return'Rp '+n.toLocaleString('id-ID')}
+function genId(){return'TRX'+Date.now().toString(36).toUpperCase()}
+function getTimeStr(d){var dt=new Date(d);return dt.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+dt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function getDateFull(d){return new Date(d).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}
+function getTimeFull(d){return new Date(d).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+
+// ===== LOGIN =====
+function doLogin(){
+  var u=document.getElementById('inUser').value.trim().toLowerCase();
+  var p=document.getElementById('inPass').value.trim();
+  var users=getUsers();
+  var found=null;
+  for(var i=0;i<users.length;i++){
+    if(users[i].username.toLowerCase()===u&&users[i].password===p){found=users[i];break}
+  }
+  if(!found){document.getElementById('loginErr').style.display='block';return}
+  document.getElementById('loginErr').style.display='none';
+  CU=found;cart=[];searchQ='';catFilter='Semua';activeTab='kasir';
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('appPage').classList.add('show');
+  document.getElementById('hdrUser').textContent='Hai, '+CU.username;
+  renderTabs();renderContent();
+}
+function doLogout(){
+  CU=null;cart=[];
+  document.getElementById('appPage').classList.remove('show');
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('inUser').value='';
+  document.getElementById('inPass').value='';
+}
+
+// ===== TABS =====
+function renderTabs(){
+  var tabs=['kasir','produk','riwayat'];
+  var labels=['🛒 Kasir','📦 Produk','📋 Riwayat'];
+  if(CU.role==='admin'){tabs.push('admin');labels.push('⚙️ Admin')}
+  var h='';
+  for(var i=0;i<tabs.length;i++){
+    h+='<button class="'+(activeTab===tabs[i]?'act':'')+'" onclick="switchTab(\''+tabs[i]+'\')">'+labels[i]+'</button>';
+  }
+  document.getElementById('tabBar').innerHTML=h;
+}
+function switchTab(t){activeTab=t;renderTabs();renderContent()}
+
+// ===== RENDER CONTENT =====
+function renderContent(){
+  var c=document.getElementById('mainContent');
+  if(activeTab==='kasir')renderKasir(c);
+  else if(activeTab==='produk')renderProduk(c);
+  else if(activeTab==='riwayat')renderRiwayat(c);
+  else if(activeTab==='admin')renderAdmin(c);
+}
+
+// ===== KASIR =====
+function renderKasir(c){
+  var prods=getProducts(CU.username);
+  var trans=getTrans(CU.username);
+  var today=new Date().toDateString();
+  var todayIncome=0,todayCount=0;
+  for(var i=0;i<trans.length;i++){
+    if(new Date(trans[i].date).toDateString()===today){todayIncome+=trans[i].total;todayCount++}
+  }
+  var cartTotal=0;
+  for(var i=0;i<cart.length;i++)cartTotal+=cart[i].price*cart[i].qty;
+
+  var catSet={};
+  for(var i=0;i<prods.length;i++)if(prods[i].category)catSet[prods[i].category]=1;
+  var cats=['Semua'].concat(Object.keys(catSet));
+
+  var filtered=[];
+  for(var i=0;i<prods.length;i++){
+    var p=prods[i];
+    if(catFilter!=='Semua'&&p.category!==catFilter)continue;
+    if(searchQ){var q=searchQ.toLowerCase();if(p.name.toLowerCase().indexOf(q)===-1&&(!p.barcode||p.barcode.toLowerCase().indexOf(q)===-1))continue}
+    filtered.push(p);
+  }
+
+  var h='';
+  h+='<div class="stats">';
+  h+='<div class="stat"><div class="num">'+fmt(todayIncome)+'</div><div class="lbl">Pendapatan Hari Ini</div></div>';
+  h+='<div class="stat"><div class="num">'+todayCount+'</div><div class="lbl">Transaksi</div></div>';
+  h+='<div class="stat"><div class="num">'+prods.length+'</div><div class="lbl">Total Produk</div></div>';
+  h+='<div class="stat"><div class="num">'+fmt(cartTotal)+'</div><div class="lbl">Total Keranjang</div></div>';
+  h+='</div>';
+
+  h+='<button class="scan-btn" onclick="openScanner()">📷 Scan Barcode</button>';
+  h+='<div class="search-bar"><input type="text" placeholder="🔍 Cari produk atau barcode..." value="'+searchQ+'" oninput="doSearch(this.value)"></div>';
+
+  h+='<div class="cats">';
+  for(var i=0;i<cats.length;i++){
+    var cn=cats[i].replace(/'/g,"\\'");
+    h+='<button class="'+(catFilter===cats[i]?'act':'')+'" onclick="setCat(\''+cn+'\')">'+cats[i]+'</button>';
+  }
+  h+='</div>';
+
+  if(filtered.length===0){
+    h+='<div class="empty"><div class="em-icon">📦</div><p>'+(prods.length===0?'Belum ada produk. Tambah di tab Produk.':'Tidak ada produk ditemukan.')+'</p></div>';
+  }else{
+    h+='<div class="grid">';
+    for(var i=0;i<filtered.length;i++){
+      var p=filtered[i];var habis=!p.unlimitedStock&&p.stock<=0;
+      h+='<div class="card" onclick="'+(habis?'':'addToCart(\''+p.id+'\')')+'">';
+      if(p.image)h+='<img src="'+p.image+'">';else h+='<div class="noimg">📦</div>';
+      if(p.unlimitedStock)h+='<div class="badge-unl">∞</div>';
+      if(habis)h+='<div class="badge-habis">HABIS</div>';
+      h+='<div class="info"><div class="name">'+p.name+'</div>';
+      h+='<div class="price">'+fmt(p.price)+'</div>';
+      h+='<div class="stock">'+(p.unlimitedStock?'Unlimited':'Stok: '+p.stock)+'</div>';
+      h+='</div></div>';
+    }
+    h+='</div>';
+  }
+
+  if(cart.length>0){
+    h+='<div class="cart-section">';
+    h+='<h3>🛒 Keranjang <span class="badge">'+cart.length+' item</span></h3>';
+    for(var i=0;i<cart.length;i++){
+      var ci=cart[i];
+      h+='<div class="cart-item">';
+      if(ci.image)h+='<img class="ci-img" src="'+ci.image+'">';
+      else h+='<div class="ci-img" style="display:flex;align-items:center;justify-content:center;background:#334155;font-size:16px">📦</div>';
+      h+='<div class="ci-info"><div class="ci-name">'+ci.name+'</div><div class="ci-price">'+fmt(ci.price)+' × '+ci.qty+' = '+fmt(ci.price*ci.qty)+'</div></div>';
+      h+='<div class="ci-qty">';
+      h+='<button onclick="event.stopPropagation();cartQty(\''+ci.id+'\',-1)">−</button>';
+      h+='<span>'+ci.qty+'</span>';
+      h+='<button onclick="event.stopPropagation();cartQty(\''+ci.id+'\',1)">+</button>';
+      h+='</div></div>';
+    }
+    h+='<div class="cart-total"><span>Total:</span><span class="ttl">'+fmt(cartTotal)+'</span></div>';
+    h+='<button class="checkout-btn" onclick="openCheckout()">💳 Bayar Sekarang</button>';
+    h+='</div>';
+  }
+
+  h+='<div class="credit">Dibuat oleh <b>rajxzdev</b></div>';
+  c.innerHTML=h;
+}
+
+function doSearch(v){searchQ=v;renderContent()}
+function setCat(v){catFilter=v;renderContent()}
+
+function addToCart(pid){
+  var prods=getProducts(CU.username);var prod=null;
+  for(var i=0;i<prods.length;i++)if(prods[i].id===pid){prod=prods[i];break}
+  if(!prod)return;if(!prod.unlimitedStock&&prod.stock<=0)return;
+  var inCart=null;
+  for(var i=0;i<cart.length;i++)if(cart[i].id===pid){inCart=cart[i];break}
+  if(inCart){if(!prod.unlimitedStock&&inCart.qty>=prod.stock)return;inCart.qty++}
+  else{cart.push({id:prod.id,name:prod.name,price:prod.price,image:prod.image,qty:1,unlimitedStock:prod.unlimitedStock||false})}
+  renderContent();
+}
+
+function cartQty(pid,delta){
+  for(var i=0;i<cart.length;i++){
+    if(cart[i].id===pid){
+      cart[i].qty+=delta;
+      if(cart[i].qty<=0){cart.splice(i,1);break}
+      if(!cart[i].unlimitedStock){
+        var prods=getProducts(CU.username);
+        for(var j=0;j<prods.length;j++){if(prods[j].id===pid&&cart[i].qty>prods[j].stock)cart[i].qty=prods[j].stock}
+      }
+      break;
+    }
+  }
+  renderContent();
+}
+
+// ===== SCANNER =====
+function openScanner(){
+  var h='<div class="handle"></div><h3>📷 Scan Barcode</h3>';
+  h+='<div class="scanner-area" id="scannerArea"><span style="color:#64748b">Memuat kamera...<br>Atau gunakan input manual.</span></div>';
+  h+='<div class="field"><label>Input Barcode Manual</label><input type="text" id="barcodeInput" placeholder="Ketik atau scan barcode..." autofocus></div>';
+  h+='<div class="btn-row"><button class="btn-primary" onclick="processBarcode()">Cari Produk</button><button class="btn-cancel" onclick="closeModal()">Tutup</button></div>';
+  showModal(h);tryCamera();
+}
+function tryCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+    var area=document.getElementById('scannerArea');if(!area)return;
+    area.innerHTML='<video autoplay playsinline></video>';
+    area.querySelector('video').srcObject=stream;window._camStream=stream;
+  }).catch(function(){});
+}
+function stopCamera(){if(window._camStream){window._camStream.getTracks().forEach(function(t){t.stop()});window._camStream=null}}
+function processBarcode(){
+  var code=document.getElementById('barcodeInput').value.trim();if(!code)return;
+  var prods=getProducts(CU.username);var found=null;
+  for(var i=0;i<prods.length;i++)if(prods[i].barcode&&prods[i].barcode.toLowerCase()===code.toLowerCase()){found=prods[i];break}
+  if(found){addToCart(found.id);closeModal();stopCamera()}
+  else{alert('Produk dengan barcode "'+code+'" tidak ditemukan!')}
+}
+
+// ===== CHECKOUT =====
+function openCheckout(){
+  var total=0;for(var i=0;i<cart.length;i++)total+=cart[i].price*cart[i].qty;
+
+  var h='<div class="handle"></div><h3>💳 Pembayaran</h3>';
+  h+='<div style="text-align:center;padding:15px;background:rgba(99,102,241,0.1);border-radius:12px;margin-bottom:15px">';
+  h+='<div style="font-size:13px;color:#94a3b8">Total Bayar</div>';
+  h+='<div style="font-size:28px;font-weight:700;color:#818cf8;margin-top:5px">'+fmt(total)+'</div></div>';
+
+  h+='<div style="margin-bottom:12px;padding:10px;background:rgba(255,255,255,0.04);border-radius:10px;max-height:120px;overflow-y:auto">';
+  for(var i=0;i<cart.length;i++){
+    var ci=cart[i];
+    h+='<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;padding:3px 0"><span>'+ci.name+' ×'+ci.qty+'</span><span>'+fmt(ci.price*ci.qty)+'</span></div>';
+  }
+  h+='</div>';
+
+  h+='<div class="field"><label>Uang Diterima</label><input type="number" id="payInput" placeholder="Masukkan nominal..." oninput="calcChange()"></div>';
+  h+='<div id="changeInfo"></div>';
+
+  var noms=[total];
+  var r=[1000,2000,5000,10000,20000,50000,100000];
+  for(var i=0;i<r.length;i++){var v=Math.ceil(total/r[i])*r[i];if(v>=total&&noms.indexOf(v)===-1)noms.push(v)}
+  noms.sort(function(a,b){return a-b});if(noms.length>6)noms=noms.slice(0,6);
+
+  h+='<div class="nom-btns">';
+  for(var i=0;i<noms.length;i++){
+    h+='<button onclick="document.getElementById(\'payInput\').value='+noms[i]+';calcChange()">'+fmt(noms[i])+'</button>';
+  }
+  h+='</div>';
+  h+='<div class="btn-row" style="margin-top:15px"><button class="btn-primary" id="payBtn" onclick="doCheckout()" disabled>💳 Bayar</button><button class="btn-cancel" onclick="closeModal()">Batal</button></div>';
+  showModal(h);
+  window._checkoutTotal=total;
+}
+
+function calcChange(){
+  var pay=parseInt(document.getElementById('payInput').value)||0;
+  var total=window._checkoutTotal;
+  var info=document.getElementById('changeInfo');
+  var btn=document.getElementById('payBtn');
+  if(pay>=total){
+    info.innerHTML='<div style="text-align:center;padding:10px;background:rgba(16,185,129,0.1);border-radius:10px;margin-top:8px"><div style="font-size:12px;color:#94a3b8">Kembalian</div><div style="font-size:22px;font-weight:700;color:#10b981">'+fmt(pay-total)+'</div></div>';
+    btn.disabled=false;
+  }else{
+    info.innerHTML=pay>0?'<div style="text-align:center;padding:8px;color:#f87171;font-size:13px;margin-top:8px">Uang kurang '+fmt(total-pay)+'</div>':'';
+    btn.disabled=true;
+  }
+}
+
+function doCheckout(){
+  var pay=parseInt(document.getElementById('payInput').value)||0;
+  var total=window._checkoutTotal;
+  if(pay<total)return;
+
+  var prods=getProducts(CU.username);
+  for(var i=0;i<cart.length;i++){
+    for(var j=0;j<prods.length;j++){
+      if(prods[j].id===cart[i].id&&!prods[j].unlimitedStock){
+        prods[j].stock-=cart[i].qty;if(prods[j].stock<0)prods[j].stock=0;
+      }
+    }
+  }
+  saveProducts(CU.username,prods);
+
+  var trx={id:genId(),items:cart.slice(),total:total,paid:pay,change:pay-total,date:new Date().toISOString(),cashier:CU.username};
+  var trans=getTrans(CU.username);
+  trans.unshift(trx);
+  saveTrans(CU.username,trans);
+
+  closeModal();
+  cart=[];
+  lastReceipt=trx;
+  showReceipt(trx,true);
+}
+
+// ===== RECEIPT / STRUK =====
+function buildReceiptHTML(trx){
+  var h='';
+  h+='<div class="rc-header">';
+  h+='<div class="rc-logo">🏪</div>';
+  h+='<h2>KasirKu</h2>';
+  h+='<p>Struk Pembayaran</p>';
+  h+='</div>';
+
+  h+='<div class="rc-section">';
+  h+='<div class="rc-row"><span>No. Transaksi</span><span>'+trx.id+'</span></div>';
+  h+='<div class="rc-row"><span>Tanggal</span><span>'+getDateFull(trx.date)+'</span></div>';
+  h+='<div class="rc-row"><span>Waktu</span><span>'+getTimeFull(trx.date)+'</span></div>';
+  h+='<div class="rc-row"><span>Kasir</span><span>'+(trx.cashier||'-')+'</span></div>';
+  h+='</div>';
+
+  h+='<div class="rc-items">';
+  for(var i=0;i<trx.items.length;i++){
+    var it=trx.items[i];
+    h+='<div class="rc-item">';
+    h+='<div class="rc-item-name">'+it.name+'</div>';
+    h+='<div class="rc-item-calc"><span>'+it.qty+' × '+fmt(it.price)+'</span><span>'+fmt(it.price*it.qty)+'</span></div>';
+    h+='</div>';
+  }
+  h+='</div>';
+
+  h+='<div class="rc-totals">';
+  h+='<div class="rc-total-row"><span>Subtotal</span><span>'+fmt(trx.total)+'</span></div>';
+  h+='<div class="rc-total-big"><span>TOTAL</span><span>'+fmt(trx.total)+'</span></div>';
+  h+='<div class="rc-total-row"><span>Bayar</span><span>'+fmt(trx.paid)+'</span></div>';
+  h+='<div class="rc-total-green"><span>Kembalian</span><span>'+fmt(trx.change)+'</span></div>';
+  h+='</div>';
+
+  h+='<div class="rc-footer">';
+  h+='<p>════════════════════</p>';
+  h+='<p>Terima kasih atas kunjungan Anda!</p>';
+  h+='<p style="font-size:10px">Barang yang sudah dibeli tidak dapat dikembalikan</p>';
+  h+='<p class="rc-credit">Powered by KasirKu — rajxzdev</p>';
+  h+='</div>';
+  return h;
+}
+
+/* buildPrintHTML removed - using canvas download instead */
+
+function showReceipt(trx,isNew){
+  lastReceipt=trx;
+  var overlay=document.getElementById('receiptOverlay');
+  var h='<div class="receipt-wrapper">';
+
+  if(isNew){
+    h+='<div class="receipt-success">';
+    h+='<span class="check-icon">✅</span>';
+    h+='<div class="msg">Pembayaran Berhasil!</div>';
+    h+='<div class="sub">Kembalian: '+fmt(trx.change)+'</div>';
+    h+='</div>';
+  }else{
+    h+='<div style="text-align:center;padding:20px 0 15px"><span style="font-size:40px">🧾</span><div style="font-size:16px;font-weight:700;color:#fff;margin-top:4px">Detail Transaksi</div></div>';
+  }
+
+  h+='<div class="receipt-card">'+buildReceiptHTML(trx)+'</div>';
+  h+='</div>';
+
+  h+='<div class="receipt-btns">';
+  h+='<button class="rb-download" onclick="doPrintReceipt()" style="background:linear-gradient(135deg,#10b981,#059669)">🖨️ Cetak</button>';
+  h+='<button class="rb-download" id="btnDownload" onclick="doDownloadReceipt()">📥 Download</button>';
+  h+='<button class="rb-share" onclick="doShareReceipt()">📤 Share</button>';
+  h+='<button class="rb-close" onclick="closeReceipt()">✕</button>';
+  h+='</div>';
+
+  overlay.innerHTML=h;
+  overlay.classList.add('show');
+}
+
+function doDownloadReceipt(){
+  if(!lastReceipt)return;
+  var btn=document.getElementById('btnDownload');
+  if(btn){btn.textContent='⏳ Membuat gambar...';btn.classList.add('rb-downloading')}
+
+  var trx=lastReceipt;
+  var W=400;var PAD=30;var Y=0;
+  // Pre-calculate height
+  var lineH=22;var itemCount=trx.items.length;
+  var totalH=PAD+60+30+10+(5*lineH)+10+20+(itemCount*(lineH*2+4))+10+20+(4*lineH)+10+20+80+PAD;
+  
+  var canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=totalH;
+  var ctx=canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,totalH);
+
+  Y=PAD;
+  // Logo
+  ctx.textAlign='center';
+  ctx.font='bold 28px Arial';ctx.fillStyle='#1e293b';ctx.fillText('🏪 KasirKu',W/2,Y+30);Y+=45;
+  ctx.font='12px Arial';ctx.fillStyle='#64748b';ctx.fillText('Struk Pembayaran',W/2,Y);Y+=25;
+
+  // Dashed line
+  drawDash(ctx,PAD,Y,W-PAD);Y+=15;
+
+  // Info
+  ctx.textAlign='left';ctx.font='12px Arial';ctx.fillStyle='#475569';
+  drawRow(ctx,'No. Transaksi',trx.id,PAD,W-PAD,Y);Y+=lineH;
+  drawRow(ctx,'Tanggal',getDateFull(trx.date),PAD,W-PAD,Y);Y+=lineH;
+  drawRow(ctx,'Waktu',getTimeFull(trx.date),PAD,W-PAD,Y);Y+=lineH;
+  drawRow(ctx,'Kasir',trx.cashier||'-',PAD,W-PAD,Y);Y+=lineH;
+
+  // Dashed line
+  Y+=5;drawDash(ctx,PAD,Y,W-PAD);Y+=15;
+
+  // Items
+  for(var i=0;i<trx.items.length;i++){
+    var it=trx.items[i];
+    ctx.textAlign='left';ctx.font='bold 13px Arial';ctx.fillStyle='#1e293b';
+    ctx.fillText(it.name,PAD,Y);Y+=lineH;
+    ctx.font='12px Arial';ctx.fillStyle='#64748b';
+    ctx.textAlign='left';ctx.fillText(it.qty+' × '+fmt(it.price),PAD,Y);
+    ctx.textAlign='right';ctx.fillText(fmt(it.price*it.qty),W-PAD,Y);
+    Y+=lineH+4;
+  }
+
+  // Dashed line
+  drawDash(ctx,PAD,Y,W-PAD);Y+=15;
+
+  // Totals
+  ctx.font='12px Arial';ctx.fillStyle='#475569';
+  drawRow(ctx,'Subtotal',fmt(trx.total),PAD,W-PAD,Y);Y+=lineH;
+
+  // Big total
+  Y+=5;drawDash(ctx,PAD,Y,W-PAD);Y+=15;
+  ctx.font='bold 18px Arial';ctx.fillStyle='#1e293b';
+  ctx.textAlign='left';ctx.fillText('TOTAL',PAD,Y);
+  ctx.textAlign='right';ctx.fillText(fmt(trx.total),W-PAD,Y);Y+=lineH+5;
+
+  ctx.font='13px Arial';ctx.fillStyle='#475569';
+  drawRow(ctx,'Bayar',fmt(trx.paid),PAD,W-PAD,Y);Y+=lineH;
+  ctx.font='bold 14px Arial';ctx.fillStyle='#059669';
+  drawRow(ctx,'Kembalian',fmt(trx.change),PAD,W-PAD,Y);Y+=lineH+5;
+
+  // Footer dashed line
+  drawDash(ctx,PAD,Y,W-PAD);Y+=18;
+
+  ctx.textAlign='center';ctx.font='12px Arial';ctx.fillStyle='#64748b';
+  ctx.fillText('Terima kasih atas kunjungan Anda!',W/2,Y);Y+=20;
+  ctx.font='10px Arial';ctx.fillStyle='#aaaaaa';
+  ctx.fillText('Powered by KasirKu — rajxzdev',W/2,Y);
+
+  // Download
+  setTimeout(function(){
+    try{
+      canvas.toBlob(function(blob){
+        if(!blob){fallbackDownload(canvas);return}
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url;a.download='Struk_'+trx.id+'.png';
+        document.body.appendChild(a);a.click();document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if(btn){btn.textContent='✅ Tersimpan!';setTimeout(function(){btn.textContent='📥 Download Struk';btn.classList.remove('rb-downloading')},2000)}
+      },'image/png');
+    }catch(e){fallbackDownload(canvas)}
+  },100);
+}
+
+function fallbackDownload(canvas){
+  var btn=document.getElementById('btnDownload');
+  try{
+    var dataUrl=canvas.toDataURL('image/png');
+    var a=document.createElement('a');
+    a.href=dataUrl;a.download='Struk_KasirKu.png';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    if(btn){btn.textContent='✅ Tersimpan!';setTimeout(function(){btn.textContent='📥 Download Struk';btn.classList.remove('rb-downloading')},2000)}
+  }catch(e){
+    alert('Tidak bisa download otomatis. Gunakan tombol Share untuk menyalin struk.');
+    if(btn){btn.textContent='📥 Download Struk';btn.classList.remove('rb-downloading')}
+  }
+}
+
+function drawDash(ctx,x1,y,x2){
+  ctx.strokeStyle='#cccccc';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.setLineDash([]);
+}
+
+function drawRow(ctx,left,right,x1,x2,y){
+  ctx.textAlign='left';ctx.fillText(left,x1,y);
+  ctx.textAlign='right';ctx.fillText(right,x2,y);
+}
+
+function doShareReceipt(){
+  if(!lastReceipt)return;
+  var trx=lastReceipt;
+  var text='🏪 KasirKu - Struk Pembayaran\n';
+  text+='════════════════════\n';
+  text+='No: '+trx.id+'\n';
+  text+='Tanggal: '+getDateFull(trx.date)+'\n';
+  text+='Waktu: '+getTimeFull(trx.date)+'\n';
+  text+='Kasir: '+(trx.cashier||'-')+'\n';
+  text+='════════════════════\n';
+  for(var i=0;i<trx.items.length;i++){
+    var it=trx.items[i];
+    text+=it.name+'\n  '+it.qty+' × '+fmt(it.price)+' = '+fmt(it.price*it.qty)+'\n';
+  }
+  text+='════════════════════\n';
+  text+='TOTAL: '+fmt(trx.total)+'\n';
+  text+='Bayar: '+fmt(trx.paid)+'\n';
+  text+='Kembalian: '+fmt(trx.change)+'\n';
+  text+='════════════════════\n';
+  text+='Terima kasih!\nPowered by KasirKu — rajxzdev';
+
+  if(navigator.share){
+    navigator.share({title:'Struk KasirKu',text:text}).catch(function(){});
+  }else{
+    try{navigator.clipboard.writeText(text).then(function(){alert('Struk disalin ke clipboard!')})}
+    catch(e){
+      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+      alert('Struk disalin ke clipboard!');
+    }
+  }
+}
+
+function doPrintReceipt(){
+  if(!lastReceipt)return;
+  var trx=lastReceipt;
+  var h='<div style="max-width:300px;margin:0 auto;font-family:monospace,sans-serif;font-size:12px;color:#000;line-height:1.6">';
+  h+='<div style="text-align:center;margin-bottom:8px">';
+  h+='<div style="font-size:22px">🏪</div>';
+  h+='<h2 style="font-size:18px;font-weight:800;margin:4px 0">KasirKu</h2>';
+  h+='<p style="font-size:10px;color:#666">Struk Pembayaran</p>';
+  h+='</div>';
+  h+='<div style="border-top:2px dashed #999;padding-top:8px;margin-bottom:8px">';
+  h+='<div style="display:flex;justify-content:space-between;font-size:11px"><span>No</span><span>'+trx.id+'</span></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:11px"><span>Tanggal</span><span>'+getDateFull(trx.date)+'</span></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:11px"><span>Waktu</span><span>'+getTimeFull(trx.date)+'</span></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:11px"><span>Kasir</span><span>'+(trx.cashier||'-')+'</span></div>';
+  h+='</div>';
+  h+='<div style="border-top:1px dashed #999;padding:8px 0">';
+  for(var i=0;i<trx.items.length;i++){
+    var it=trx.items[i];
+    h+='<div style="font-weight:700;font-size:12px">'+it.name+'</div>';
+    h+='<div style="display:flex;justify-content:space-between;font-size:11px;color:#555"><span>'+it.qty+' × '+fmt(it.price)+'</span><span>'+fmt(it.price*it.qty)+'</span></div>';
+  }
+  h+='</div>';
+  h+='<div style="border-top:2px dashed #999;padding-top:8px">';
+  h+='<div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800"><span>TOTAL</span><span>'+fmt(trx.total)+'</span></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:12px"><span>Bayar</span><span>'+fmt(trx.paid)+'</span></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#059669"><span>Kembalian</span><span>'+fmt(trx.change)+'</span></div>';
+  h+='</div>';
+  h+='<div style="border-top:2px dashed #999;margin-top:8px;padding-top:8px;text-align:center">';
+  h+='<p style="font-size:11px;color:#666">Terima kasih atas kunjungan Anda!</p>';
+  h+='<p style="font-size:9px;color:#aaa;margin-top:4px">Powered by KasirKu — rajxzdev</p>';
+  h+='</div></div>';
+
+  var printArea=document.getElementById('printArea');
+  printArea.innerHTML=h;
+  printArea.style.display='block';
+  setTimeout(function(){window.print();setTimeout(function(){printArea.style.display='none';printArea.innerHTML=''},500)},300);
+}
+
+function closeReceipt(){
+  document.getElementById('receiptOverlay').classList.remove('show');
+  document.getElementById('receiptOverlay').innerHTML='';
+  lastReceipt=null;
+  renderContent();
+}
+
+// ===== PRODUK =====
+function renderProduk(c){
+  var prods=getProducts(CU.username);
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">';
+  h+='<h3 style="font-size:18px">📦 Kelola Produk</h3>';
+  h+='<span style="color:#94a3b8;font-size:13px">'+prods.length+' produk</span></div>';
+
+  if(prods.length===0){
+    h+='<div class="empty"><div class="em-icon">📦</div><p>Belum ada produk.<br>Klik + untuk menambahkan.</p></div>';
+  }else{
+    h+='<div class="prod-list">';
+    for(var i=0;i<prods.length;i++){
+      var p=prods[i];
+      h+='<div class="prod-item">';
+      if(p.image)h+='<img src="'+p.image+'">';else h+='<div class="pi-noimg">📦</div>';
+      h+='<div class="pi-info"><div class="pi-name">'+p.name+'</div>';
+      h+='<div class="pi-detail">'+fmt(p.price)+' · '+(p.unlimitedStock?'∞ Unlimited':'Stok: '+p.stock)+(p.barcode?' · BC: '+p.barcode:'')+'</div></div>';
+      h+='<div class="pi-actions">';
+      h+='<button class="pi-edit" onclick="openEditProd(\''+p.id+'\')">✏️</button>';
+      h+='<button class="pi-del" onclick="delProd(\''+p.id+'\')">🗑️</button>';
+      h+='</div></div>';
+    }
+    h+='</div>';
+  }
+
+  h+='<div class="credit">Dibuat oleh <b>rajxzdev</b></div>';
+  h+='<button class="fab" onclick="openAddProd()">+</button>';
+  c.innerHTML=h;
+}
+
+function openAddProd(){
+  editProdId=null;window._tempImg='';window._tempUnl=false;
+  showModal(buildProdForm('Tambah Produk','','',0,'','',false));
+}
+function openEditProd(pid){
+  var prods=getProducts(CU.username);var p=null;
+  for(var i=0;i<prods.length;i++)if(prods[i].id===pid){p=prods[i];break}
+  if(!p)return;
+  editProdId=pid;window._tempImg=p.image||'';window._tempUnl=p.unlimitedStock||false;
+  showModal(buildProdForm('Edit Produk',p.name,p.price,p.stock,p.barcode||'',p.category||'',p.unlimitedStock||false));
+}
+
+function buildProdForm(title,name,price,stock,barcode,category,unlimited){
+  var h='<div class="handle"></div><h3>'+title+'</h3>';
+  h+='<div class="img-upload" onclick="document.getElementById(\'imgFileInput\').click()">';
+  if(window._tempImg)h+='<img src="'+window._tempImg+'">';else h+='<span>📷 Tap untuk upload gambar</span>';
+  h+='</div><input type="file" id="imgFileInput" accept="image/*" style="display:none" onchange="handleImgUpload(this)">';
+  h+='<div class="field"><label>Nama Produk *</label><input type="text" id="pfName" value="'+(name||'')+'" placeholder="Contoh: Nasi Goreng"></div>';
+  h+='<div class="field"><label>Harga *</label><input type="number" id="pfPrice" value="'+(price||'')+'" placeholder="Contoh: 15000"></div>';
+  h+='<div class="field"><label>Barcode (opsional)</label><input type="text" id="pfBarcode" value="'+(barcode||'')+'" placeholder="Scan atau ketik barcode"></div>';
+  h+='<div class="field"><label>Kategori</label><input type="text" id="pfCat" value="'+(category||'')+'" placeholder="Contoh: Makanan, Minuman"></div>';
+
+  h+='<div class="toggle-row"><div class="tgl-info"><div class="tgl-title">∞ Stok Unlimited</div><div class="tgl-desc">Untuk produk digital / jasa</div></div>';
+  h+='<div class="toggle '+(unlimited?'on':'')+'" onclick="toggleUnlimited(this)"><div class="dot"></div></div></div>';
+
+  h+='<div class="field" id="stockField" style="'+(unlimited?'display:none':'')+'"><label>Stok</label><input type="number" id="pfStock" value="'+(stock||0)+'" placeholder="Jumlah stok"></div>';
+
+  h+='<div class="btn-row"><button class="btn-primary" onclick="saveProd()">Simpan</button><button class="btn-cancel" onclick="closeModal()">Batal</button></div>';
+  if(editProdId)h+='<button class="btn-danger" onclick="delProd(\''+editProdId+'\');closeModal()">Hapus Produk</button>';
+  return h;
+}
+
+function handleImgUpload(input){
+  if(!input.files||!input.files[0])return;
+  var file=input.files[0];
+  if(file.size>5*1024*1024){alert('Ukuran gambar max 5MB!');return}
+  var reader=new FileReader();
+  reader.onload=function(e){
+    window._tempImg=e.target.result;
+    var upload=document.querySelector('.img-upload');
+    if(upload)upload.innerHTML='<img src="'+window._tempImg+'">';
+  };
+  reader.readAsDataURL(file);
+}
+
+function toggleUnlimited(el){
+  window._tempUnl=!window._tempUnl;
+  if(window._tempUnl){el.classList.add('on');var sf=document.getElementById('stockField');if(sf)sf.style.display='none'}
+  else{el.classList.remove('on');var sf=document.getElementById('stockField');if(sf)sf.style.display='block'}
+}
+
+function saveProd(){
+  var name=document.getElementById('pfName').value.trim();
+  var price=parseInt(document.getElementById('pfPrice').value)||0;
+  var barcode=document.getElementById('pfBarcode').value.trim();
+  var cat=document.getElementById('pfCat').value.trim();
+  var stock=parseInt(document.getElementById('pfStock').value)||0;
+  if(!name){alert('Nama produk harus diisi!');return}
+  if(price<=0){alert('Harga harus lebih dari 0!');return}
+  var prods=getProducts(CU.username);
+  if(editProdId){
+    for(var i=0;i<prods.length;i++){
+      if(prods[i].id===editProdId){
+        prods[i].name=name;prods[i].price=price;prods[i].barcode=barcode;prods[i].category=cat;
+        prods[i].stock=window._tempUnl?999999:stock;prods[i].unlimitedStock=window._tempUnl;prods[i].image=window._tempImg;break;
+      }
+    }
+  }else{
+    prods.push({id:'p'+Date.now(),name:name,price:price,barcode:barcode,category:cat,stock:window._tempUnl?999999:stock,unlimitedStock:window._tempUnl,image:window._tempImg});
+  }
+  saveProducts(CU.username,prods);closeModal();renderContent();
+}
+
+function delProd(pid){
+  if(!confirm('Hapus produk ini?'))return;
+  var prods=getProducts(CU.username);var np=[];
+  for(var i=0;i<prods.length;i++)if(prods[i].id!==pid)np.push(prods[i]);
+  saveProducts(CU.username,np);
+  var nc=[];for(var i=0;i<cart.length;i++)if(cart[i].id!==pid)nc.push(cart[i]);cart=nc;
+  renderContent();
+}
+
+// ===== RIWAYAT =====
+function renderRiwayat(c){
+  var trans=getTrans(CU.username);
+  var today=new Date().toDateString();var todayIncome=0;
+  for(var i=0;i<trans.length;i++){if(new Date(trans[i].date).toDateString()===today)todayIncome+=trans[i].total}
+
+  var h='<h3 style="font-size:18px;margin-bottom:16px">📋 Riwayat Transaksi</h3>';
+  h+='<div class="stat" style="margin-bottom:16px;background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(6,150,105,0.1));border-color:rgba(16,185,129,0.2)"><div class="num" style="color:#10b981">'+fmt(todayIncome)+'</div><div class="lbl">Pendapatan Hari Ini</div></div>';
+
+  if(trans.length===0){
+    h+='<div class="empty"><div class="em-icon">📋</div><p>Belum ada transaksi.</p></div>';
+  }else{
+    for(var i=0;i<trans.length;i++){
+      var t=trans[i];
+      h+='<div class="hist-item" id="hi_'+t.id+'">';
+      h+='<div class="hi-top" onclick="document.getElementById(\'hi_'+t.id+'\').classList.toggle(\'open\')">';
+      h+='<div><div class="hi-id">'+t.id+'</div><div class="hi-date">'+getTimeStr(t.date)+(t.cashier?' · '+t.cashier:'')+'</div></div>';
+      h+='<div class="hi-total">'+fmt(t.total)+'</div></div>';
+      h+='<div class="hi-detail">';
+      for(var j=0;j<t.items.length;j++){
+        var it=t.items[j];
+        h+='<div class="hi-row"><span>'+it.name+' ×'+it.qty+'</span><span>'+fmt(it.price*it.qty)+'</span></div>';
+      }
+      h+='<div class="hi-row" style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.06);font-weight:700"><span>Bayar</span><span>'+fmt(t.paid)+'</span></div>';
+      h+='<div class="hi-row" style="color:#10b981"><span>Kembalian</span><span>'+fmt(t.change)+'</span></div>';
+      h+='<button class="hi-struk-btn" onclick="event.stopPropagation();viewHistoryReceipt(\''+t.id+'\')">🧾 Lihat & Download Struk</button>';
+      h+='</div></div>';
+    }
+  }
+  h+='<div class="credit">Dibuat oleh <b>rajxzdev</b></div>';
+  c.innerHTML=h;
+}
+
+function viewHistoryReceipt(trxId){
+  var trans=getTrans(CU.username);var trx=null;
+  for(var i=0;i<trans.length;i++)if(trans[i].id===trxId){trx=trans[i];break}
+  if(!trx)return;
+  showReceipt(trx,false);
+}
+
+// ===== ADMIN =====
+function renderAdmin(c){
+  var users=getUsers();
+  var h='<h3 style="font-size:18px;margin-bottom:16px">⚙️ Kelola User</h3>';
+  h+='<div class="stat" style="margin-bottom:16px"><div class="num">'+users.length+'</div><div class="lbl">Total User Terdaftar</div></div>';
+
+  for(var i=0;i<users.length;i++){
+    var u=users[i];var isSA=u.username.toLowerCase()==='rajxz';
+    h+='<div class="admin-card"><div class="ac-info"><div class="ac-name">'+u.username+(isSA?' 👑':'')+'</div>';
+    h+='<span class="ac-role '+(u.role==='admin'?'admin':'staff')+'">'+(u.role==='admin'?'Admin':'Staff')+'</span></div>';
+    h+='<div class="ac-actions">';
+    if(!isSA){
+      h+='<button style="background:rgba(99,102,241,0.15);color:#818cf8" onclick="toggleRole(\''+u.username+'\')">'+(u.role==='admin'?'→ Staff':'→ Admin')+'</button>';
+      h+='<button style="background:rgba(245,158,11,0.15);color:#fbbf24" onclick="resetPw(\''+u.username+'\')">🔑</button>';
+      h+='<button style="background:rgba(239,68,68,0.15);color:#f87171" onclick="delUser(\''+u.username+'\')">🗑️</button>';
+    }
+    h+='</div></div>';
+  }
+  h+='<div class="credit">Dibuat oleh <b>rajxzdev</b></div>';
+  h+='<button class="fab" onclick="openAddUser()">+</button>';
+  c.innerHTML=h;
+}
+
+function openAddUser(){
+  var h='<div class="handle"></div><h3>Tambah User Baru</h3>';
+  h+='<div class="field"><label>Username *</label><input type="text" id="auUser" placeholder="Username baru"></div>';
+  h+='<div class="field"><label>Password *</label><input type="text" id="auPass" placeholder="Password"></div>';
+  h+='<div class="field"><label>Role</label><select id="auRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>';
+  h+='<div class="btn-row"><button class="btn-primary" onclick="saveNewUser()">Simpan</button><button class="btn-cancel" onclick="closeModal()">Batal</button></div>';
+  showModal(h);
+}
+
+function saveNewUser(){
+  var u=document.getElementById('auUser').value.trim().toLowerCase();
+  var p=document.getElementById('auPass').value.trim();
+  var r=document.getElementById('auRole').value;
+  if(!u||!p){alert('Username dan password harus diisi!');return}
+  var users=getUsers();
+  for(var i=0;i<users.length;i++){if(users[i].username.toLowerCase()===u){alert('Username sudah digunakan!');return}}
+  users.push({username:u,password:p,role:r});saveUsers(users);closeModal();renderContent();
+}
+
+function toggleRole(uname){
+  var users=getUsers();
+  for(var i=0;i<users.length;i++){if(users[i].username===uname){users[i].role=users[i].role==='admin'?'staff':'admin';break}}
+  saveUsers(users);renderContent();
+}
+
+function resetPw(uname){
+  var newPw=prompt('Password baru untuk "'+uname+'":');
+  if(!newPw||!newPw.trim())return;
+  var users=getUsers();
+  for(var i=0;i<users.length;i++){if(users[i].username===uname){users[i].password=newPw.trim();break}}
+  saveUsers(users);alert('Password berhasil diubah!');
+}
+
+function delUser(uname){
+  if(!confirm('Hapus user "'+uname+'" beserta semua datanya?'))return;
+  var users=getUsers();var nu=[];
+  for(var i=0;i<users.length;i++)if(users[i].username!==uname)nu.push(users[i]);
+  saveUsers(nu);localStorage.removeItem('kk_prod_'+uname);localStorage.removeItem('kk_trans_'+uname);renderContent();
+}
+
+// ===== MODAL =====
+function showModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modalOverlay').classList.add('show')}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');stopCamera()}
+function closeModalBg(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    if(!CU)doLogin();
+    else if(document.getElementById('barcodeInput')&&document.getElementById('barcodeInput')===document.activeElement)processBarcode();
+  }
+});
+</script>
+</body>
+</html>
